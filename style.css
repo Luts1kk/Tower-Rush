@@ -1,0 +1,351 @@
+:root {
+  --screen-width: min(96vw, 560px);
+  --screen-height: min(96vh, 980px);
+  --green-1: #137a22;
+  --green-2: #0c5819;
+  --yellow-1: #f7d34b;
+  --yellow-2: #dca52f;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 12px;
+  display: grid;
+  place-items: center;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background: #080808;
+  color: #fff;
+}
+
+.game-shell {
+  width: var(--screen-width);
+  height: var(--screen-height);
+  max-height: 100vh;
+  padding: 8px;
+  aspect-ratio: 9 / 19.5;
+}
+
+.game-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 2px solid #2b2b2b;
+  background: #67b1ea;
+}
+
+.scene-bg {
+  position: absolute;
+  inset: 0;
+  background-image: url("./U220_35_assets/bg.png");
+  background-repeat: no-repeat;
+  background-size: 150% auto;
+  background-position: center bottom;
+  z-index: 0;
+}
+
+.top-bar {
+  position: absolute;
+  top: 12px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 5;
+}
+
+.top-stats {
+  font-size: 14px;
+  font-weight: 700;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.5);
+}
+
+.top-stats strong {
+  color: #9ad0ff;
+}
+
+.winner-pill {
+  width: fit-content;
+  background: rgba(17, 56, 112, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.winner-pill strong {
+  color: #57e86f;
+}
+
+.dot {
+  width: 9px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #78ddff;
+  box-shadow: 0 0 0 3px rgba(120, 221, 255, 0.2);
+}
+
+.game-logo {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  width: min(40%, 180px);
+  z-index: 5;
+}
+
+.bonus-card {
+  position: absolute;
+  left: 12px;
+  top: 90px;
+  z-index: 5;
+  background: linear-gradient(180deg, #ff9f1d, #e57200);
+  border-radius: 8px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  padding: 5px 8px;
+  display: grid;
+  line-height: 1;
+  gap: 4px;
+}
+
+.bonus-card span {
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.bonus-card strong {
+  font-size: 17px;
+  letter-spacing: 0.5px;
+  color: #fff2a8;
+  text-shadow: 0 2px 1px rgba(0, 0, 0, 0.35);
+}
+
+.builder {
+  position: absolute;
+  top: 150px;
+  width: 150px;
+  z-index: 4;
+  left: -23px;
+}
+
+.center-stage {
+  position: absolute;
+  left: 50%;
+  bottom: 186px;
+  transform: translateX(-50%);
+  width: 238px;
+  z-index: 3;
+}
+
+.center-house {
+  width: 100%;
+  display: block;
+  margin-bottom: 37px;
+  filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.45));
+}
+
+.tower-game {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.tower-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.placed-block {
+  position: absolute;
+  width: 110px;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 6px 5px rgba(0, 0, 0, 0.28));
+}
+
+.falling-block {
+  position: absolute;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 6px 5px rgba(0, 0, 0, 0.34));
+  pointer-events: none;
+}
+
+.active-drop {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  transform-origin: 50% 0;
+}
+
+.rope {
+  width: 14px;
+  height: 100px;
+  margin: -6px auto 0;
+  background-image: url("./U220_35_assets/rope.png");
+  background-repeat: no-repeat;
+  background-position: center top;
+  background-size: 100% 100%;
+  filter: brightness(0.68) saturate(1.1) contrast(1.18);
+}
+
+.hook {
+  width: 48px;
+  display: block;
+  margin: -22px auto 0;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.3));
+}
+
+.active-block {
+  width: 110px;
+  display: block;
+  margin-top: -1px;
+  filter: drop-shadow(0 6px 5px rgba(0, 0, 0, 0.34));
+}
+
+.controls {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 10px;
+  z-index: 10;
+  display: grid;
+  gap: 10px;
+}
+
+.bottom-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.btn {
+  border: 0;
+  cursor: pointer;
+  font-weight: 900;
+  color: #fff;
+  border-radius: 12px;
+  height: 60px;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  text-shadow: 0 2px 2px rgba(0, 0, 0, 0.45);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.4), 0 3px 8px rgba(0, 0, 0, 0.5);
+}
+
+.btn-bet,
+.btn-cash {
+  background: linear-gradient(180deg, var(--green-1), var(--green-2));
+  border: 3px solid #cbad64;
+}
+
+.btn-bet {
+  width: 200px;
+  justify-self: center;
+  font-size: 22px;
+}
+
+.btn-cash {
+  font-size: 18px;
+  line-height: 0.9;
+  flex-direction: column;
+}
+
+.btn-cash small {
+  display: block;
+  font-size: 11px;
+  margin-top: 2px;
+  letter-spacing: 0;
+}
+
+.btn-go {
+  background: linear-gradient(180deg, var(--yellow-1), var(--yellow-2));
+  border: 3px solid #f5da88;
+  color: #203c8f;
+  font-size: 34px;
+}
+
+@media (max-width: 480px) {
+  :root {
+    --screen-width: min(100vw, 420px);
+    --screen-height: min(100vh, 860px);
+  }
+
+  .scene-bg {
+    background-size: 116% auto;
+    background-position: center bottom;
+  }
+
+  .top-stats {
+    font-size: 12px;
+  }
+
+  .winner-pill {
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+
+  .bonus-card {
+    top: 114px;
+  }
+
+  .bonus-card span {
+    font-size: 9px;
+  }
+
+  .bonus-card strong {
+    font-size: 14px;
+  }
+
+  .builder {
+    width: 76px;
+    top: 176px;
+  }
+
+  .center-stage {
+    width: 214px;
+    bottom: 176px;
+  }
+
+  .active-drop {
+    top: 6px;
+  }
+
+  .active-block,
+  .placed-block {
+    width: 92px;
+  }
+
+  .hook {
+    width: 40px;
+  }
+
+  .btn-bet {
+    font-size: 20px;
+  }
+
+  .btn-cash {
+    font-size: 16px;
+  }
+
+  .btn-cash small {
+    font-size: 10px;
+  }
+
+  .btn-go {
+    font-size: 30px;
+  }
+}

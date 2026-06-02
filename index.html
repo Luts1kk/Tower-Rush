@@ -1,0 +1,56 @@
+﻿<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tower Rush Prototype</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <main class="game-shell">
+    <section class="game-screen" aria-label="Игровой экран">
+      <div class="scene-bg" aria-hidden="true"></div>
+
+      <header class="top-bar">
+        <div class="top-stats">Live wins <strong>Online: 11489</strong></div>
+        <div class="winner-pill">
+          <span class="dot" aria-hidden="true"></span>
+          <span>Mila Scat <strong>+€990.10</strong></span>
+        </div>
+      </header>
+
+      <img class="game-logo" src="./U220_35_assets/logo_tr.png" alt="Tower Rush" />
+
+      <aside class="bonus-card" aria-label="Welcome bonus">
+        <span>WELCOME BONUS</span>
+        <strong>1500€ + 450FS</strong>
+      </aside>
+
+      <img class="builder" src="./U220_35_assets/stroitel/stroitel_00000.png" alt="Персонаж строитель" />
+
+      <section class="center-stage" aria-label="Центр игры">
+        <img class="center-house" src="./U220_35_assets/house1.png" alt="Главный дом" />
+      </section>
+
+      <section class="tower-game" aria-label="Игровая зона башни">
+        <div class="tower-layer" aria-hidden="true"></div>
+        <div class="active-drop" aria-hidden="true">
+          <img class="hook" src="./U220_35_assets/hook.png" alt="" />
+          <div class="rope"></div>
+          <img class="active-block" src="./U220_35_assets/house2.png" alt="Текущий блок" />
+        </div>
+      </section>
+
+      <footer class="controls">
+        <button class="btn btn-bet" type="button">BET: 20€</button>
+        <div class="bottom-row">
+          <button class="btn btn-cash" type="button">CASH OUT</small></button>
+          <button class="btn btn-go" type="button">GO</button>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <script src="./script.js"></script>
+</body>
+</html>
