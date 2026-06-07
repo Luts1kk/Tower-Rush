@@ -9,12 +9,10 @@
 <body>
   <main class="game-shell">
     <section class="game-screen" aria-label="Игровой экран">
-      <div class="scene-bg" aria-hidden="true"></div>
-
       <header class="top-bar">
         <div class="top-stats">Live wins <strong>Online: 11489</strong></div>
         <div class="winner-pill">
-          <span class="dot" aria-hidden="true"></span>
+          <span class="dot"></span>
           <span>Mila Scat <strong>+€990.10</strong></span>
         </div>
       </header>
@@ -28,18 +26,23 @@
 
       <img class="builder" src="./U220_35_assets/stroitel/stroitel_00000.png" alt="Персонаж строитель" />
 
-      <section class="center-stage" aria-label="Центр игры">
-        <img class="center-house" src="./U220_35_assets/house1.png" alt="Главный дом" />
-      </section>
+      <div class="camera-rig" aria-hidden="true">
+        <div class="scene-bg"></div>
 
-      <section class="tower-game" aria-label="Игровая зона башни">
-        <div class="tower-layer" aria-hidden="true"></div>
-        <div class="active-drop" aria-hidden="true">
+        <section class="center-stage" aria-label="Центр игры">
+          <img class="center-house" src="./U220_35_assets/house1.png" alt="Главный дом" />
+        </section>
+
+        <section class="game-world" aria-label="Игровой мир">
+          <div class="tower-layer"></div>
+        </section>
+
+        <div class="active-drop">
           <img class="hook" src="./U220_35_assets/hook.png" alt="" />
           <div class="rope"></div>
           <img class="active-block" src="./U220_35_assets/house2.png" alt="Текущий блок" />
         </div>
-      </section>
+      </div>
 
       <footer class="controls">
         <button class="btn btn-bet" type="button">BET: 20€</button>
@@ -48,6 +51,15 @@
           <button class="btn btn-go" type="button">GO</button>
         </div>
       </footer>
+
+      <div class="wheel-overlay" hidden>
+        <img class="wheel-pointer" src="./U220_35_assets/cursor.png" alt="Указатель колеса" />
+        <button class="wheel-button" type="button" aria-label="Крутить колесо бонуса">
+          <img class="wheel-image" src="./U220_35_assets/wheel.png" alt="Бонусное колесо" />
+          <img class="wheel-center-image" src="./U220_35_assets/center_wheel.png" alt="Логотип колеса" />
+        </button>
+        <p class="wheel-result" aria-live="polite">Нажми, чтобы крутить</p>
+      </div>
     </section>
   </main>
 

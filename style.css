@@ -32,12 +32,22 @@ body {
 
 .game-screen {
   position: relative;
+  --camera-y: 0px;
+  --sky-color: #67b1ea;
   width: 100%;
   height: 100%;
   overflow: hidden;
   border-radius: 16px;
   border: 2px solid #2b2b2b;
-  background: #67b1ea;
+  background: #0b7fe1;
+}
+
+.camera-rig {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  transform: translateY(var(--camera-y));
+  pointer-events: none;
 }
 
 .scene-bg {
@@ -58,7 +68,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  z-index: 5;
+  z-index: 25;
 }
 
 .top-stats {
@@ -101,14 +111,14 @@ body {
   top: 14px;
   right: 16px;
   width: min(40%, 180px);
-  z-index: 5;
+  z-index: 25;
 }
 
 .bonus-card {
   position: absolute;
   left: 12px;
   top: 90px;
-  z-index: 5;
+  z-index: 25;
   background: linear-gradient(180deg, #ff9f1d, #e57200);
   border-radius: 8px;
   border: 2px solid rgba(255, 255, 255, 0.35);
@@ -134,8 +144,15 @@ body {
   position: absolute;
   top: 150px;
   width: 150px;
-  z-index: 4;
+  z-index: 25;
   left: -23px;
+}
+
+.game-world {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
 }
 
 .center-stage {
@@ -154,16 +171,11 @@ body {
   filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.45));
 }
 
-.tower-game {
-  position: absolute;
-  inset: 0;
-  z-index: 6;
-  pointer-events: none;
-}
-
 .tower-layer {
   position: absolute;
   inset: 0;
+  z-index: 4;
+  pointer-events: none;
 }
 
 .placed-block {
@@ -184,6 +196,7 @@ body {
   position: absolute;
   top: 6px;
   left: 50%;
+  z-index: 6;
   transform: translateX(-50%);
   transform-origin: 50% 0;
 }
@@ -218,9 +231,71 @@ body {
   left: 24px;
   right: 24px;
   bottom: 10px;
-  z-index: 10;
+  z-index: 20;
   display: grid;
   gap: 10px;
+}
+
+.wheel-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  gap: 10px;
+  background: rgba(8, 22, 54, 0.45);
+}
+
+.wheel-overlay[hidden] {
+  display: none;
+}
+
+.wheel-button {
+  position: relative;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.wheel-pointer {
+  width: 52px;
+  position: absolute;
+  top: 257px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 42;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.45));
+}
+
+.wheel-image {
+  width: 400px;
+  display: block;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.45));
+  transition: transform 3s cubic-bezier(0.18, 0.78, 0.14, 1);
+}
+
+.wheel-center-image {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 100px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.35));
+}
+
+.wheel-image.spinning {
+  transform: rotate(1590deg);
+}
+
+.wheel-result {
+  display: none;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: #fff7bf;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.55);
 }
 
 .bottom-row {

@@ -1,15 +1,30 @@
 const goButton = document.querySelector(".btn-go");
 const screen = document.querySelector(".game-screen");
+const cameraRig = document.querySelector(".camera-rig");
 const centerHouse = document.querySelector(".center-house");
 const activeDrop = document.querySelector(".active-drop");
 const activeBlock = document.querySelector(".active-block");
 const rope = document.querySelector(".rope");
 const towerLayer = document.querySelector(".tower-layer");
+const wheelOverlay = document.querySelector(".wheel-overlay");
+const wheelButton = document.querySelector(".wheel-button");
+const wheelImage = document.querySelector(".wheel-image");
+const wheelResult = document.querySelector(".wheel-result");
 const DROP_START_Y = 6;
 // Roof surface inside house1 image bounds (percentage of house height).
 const PLATFORM_ROOF_RATIO = 0.09;
 const STACK_CONTACT_OVERLAP = 11;
+const STACK_MIN_OVERLAP_RATIO = 0.22;
 const PLATFORM_X_CLAMP = 50;
+const CAMERA_HEADROOM_RATIO = 0.34;
+const CAMERA_SMOOTH = 7;
+const CAMERA_RISE_MULTIPLIER = 1.12;
+const SKY_COLOR_SHIFT_PX = 520;
+const SKY_START_COLOR = [103, 177, 234];
+const SKY_END_COLOR = [145, 198, 242];
+const WHEEL_TRIGGER_EVERY = 3;
+const WHEEL_SPIN_DURATION_MS = 3000;
+const WHEEL_RESULT_DURATION_MS = 1200;
 
 const blockSprites = [
   "./U220_35_assets/house2.png",
@@ -52,11 +67,16 @@ const state = {
   spriteIndex: 0,
   stack: [],
   towerCenterX: 0,
-  platformTopY: 0,
+  basePlatformTopY: 0,
   lastTs: 0,
   swayTime: 0,
   swayAmplitude: 5.5,
   swaySpeed: 0.8,
+  cameraOffsetY: 0,
+  cameraTargetY: 0,
+  craneOffsetY: 0,
+  wheelActive: false,
+  isWheelSpinning: false,
 };
 
 function getIdleSwayAngle() {
@@ -65,16 +85,51 @@ function getIdleSwayAngle() {
 
 function renderActiveDrop(baseY) {
   const swayAngle = state.isDropping ? 0 : getIdleSwayAngle();
-  activeDrop.style.top = `${baseY}px`;
+  activeDrop.style.top = `${baseY - state.craneOffsetY}px`;
   activeDrop.style.transform = `translateX(-50%) rotate(${swayAngle}deg)`;
   activeBlock.style.transform = "rotate(0deg)";
 }
 
-function getPlatformTop() {
+function clamp(value, min, max) {
+  return Math.min(Math.max(value, min), max);
+}
+
+function mixColorChannel(from, to, t) {
+  return Math.round(from + (to - from) * t);
+}
+
+function updateSkyColor() {
+  const t = clamp(state.cameraOffsetY / SKY_COLOR_SHIFT_PX, 0, 1);
+  const eased = t * t * (3 - 2 * t);
+  const red = mixColorChannel(SKY_START_COLOR[0], SKY_END_COLOR[0], eased);
+  const green = mixColorChannel(SKY_START_COLOR[1], SKY_END_COLOR[1], eased);
+  const blue = mixColorChannel(SKY_START_COLOR[2], SKY_END_COLOR[2], eased);
+  screen.style.setProperty("--sky-color", `rgb(${red}, ${green}, ${blue})`);
+}
+
+function applyCameraOffset() {
+  screen.style.setProperty("--camera-y", `${state.cameraOffsetY}px`);
+  cameraRig.style.transform = `translateY(${state.cameraOffsetY}px)`;
+  updateSkyColor();
+}
+
+function measureBaseLayout() {
+  const savedOffset = state.cameraOffsetY;
+  state.cameraOffsetY = 0;
+  applyCameraOffset();
+
   const screenRect = screen.getBoundingClientRect();
   const houseRect = centerHouse.getBoundingClientRect();
   state.towerCenterX = houseRect.left - screenRect.left + houseRect.width / 2;
-  return houseRect.top - screenRect.top + houseRect.height * PLATFORM_ROOF_RATIO;
+  state.basePlatformTopY =
+    houseRect.top - screenRect.top + houseRect.height * PLATFORM_ROOF_RATIO;
+
+  state.cameraOffsetY = savedOffset;
+  applyCameraOffset();
+}
+
+function getPlatformTop() {
+  return state.basePlatformTopY;
 }
 
 function getBlockSize() {
@@ -83,7 +138,7 @@ function getBlockSize() {
 
 function getStackTopY() {
   if (state.stack.length === 0) {
-    return state.platformTopY;
+    return getPlatformTop();
   }
   return state.stack[state.stack.length - 1].surfaceY;
 }
@@ -141,18 +196,58 @@ function getFirstBlockXBounds(blockWidth) {
   };
 }
 
-function placeCurrentBlock(y, x = state.towerCenterX) {
+function placeCurrentBlock(y, x = state.towerCenterX, width = state.dropBlockWidth || activeBlock.offsetWidth) {
   const placed = document.createElement("img");
   placed.className = "placed-block";
   placed.src = activeBlock.src;
+  placed.style.width = `${width}px`;
   placed.style.left = `${x}px`;
   placed.style.top = `${y}px`;
   towerLayer.appendChild(placed);
   state.stack.push({
     y,
+    x,
+    width,
     src: placed.src,
     surfaceY: y + getBlockSurfaceInset(placed.src),
   });
+}
+
+function showWheel() {
+  state.wheelActive = true;
+  wheelOverlay.hidden = false;
+  wheelResult.textContent = "Нажми, чтобы крутить";
+  wheelImage.classList.remove("spinning");
+}
+
+function hideWheel() {
+  state.wheelActive = false;
+  wheelOverlay.hidden = true;
+  state.isWheelSpinning = false;
+}
+
+function maybeTriggerWheel() {
+  if (state.stack.length > 0 && state.stack.length % WHEEL_TRIGGER_EVERY === 0) {
+    showWheel();
+  }
+}
+
+function updateCameraTarget() {
+  if (state.stack.length === 0) {
+    state.cameraTargetY = 0;
+    return;
+  }
+  const desiredTopY = screen.clientHeight * CAMERA_HEADROOM_RATIO;
+  const stackTopY = getStackTopY();
+  state.cameraTargetY = Math.max(0, desiredTopY - stackTopY) * CAMERA_RISE_MULTIPLIER;
+}
+
+function updateCamera(dt) {
+  const blend = Math.min(1, dt * CAMERA_SMOOTH);
+  state.cameraOffsetY += (state.cameraTargetY - state.cameraOffsetY) * blend;
+  // Keep crane synced with camera so it stays at top.
+  state.craneOffsetY = state.cameraOffsetY;
+  applyCameraOffset();
 }
 
 function createFallingBlock() {
@@ -162,7 +257,7 @@ function createFallingBlock() {
   const blockHeight = activeBlock.offsetHeight;
 
   state.dropX = blockRect.left - screenRect.left + blockRect.width / 2;
-  state.dropY = blockRect.top - screenRect.top;
+  state.dropY = blockRect.top - screenRect.top - state.cameraOffsetY;
   state.dropBlockWidth = blockWidth;
   state.dropBlockHeight = blockHeight;
 
@@ -190,19 +285,28 @@ function resetGame() {
   state.spriteIndex = 0;
   state.swingX = 0;
   state.swingTime = 0;
-  state.platformTopY = getPlatformTop();
   state.dropY = 0;
   state.dropX = 0;
   state.dropVelocity = 0;
   state.dropBlockEl = null;
   state.isDropping = false;
   state.swayTime = 0;
+  state.cameraOffsetY = 0;
+  state.cameraTargetY = 0;
+  state.craneOffsetY = 0;
+  hideWheel();
+  applyCameraOffset();
   setCurrentSprite();
+  activeBlock.style.visibility = "visible";
+  measureBaseLayout();
   renderActiveDrop(DROP_START_Y);
   activeDrop.style.left = `${state.towerCenterX}px`;
 }
 
 function handleDropClick() {
+  if (state.wheelActive) {
+    return;
+  }
   if (!state.isDropping) {
     createFallingBlock();
     state.isDropping = true;
@@ -235,24 +339,61 @@ function updateDrop(dt) {
 
   if (blockBottom >= topY) {
     const isStackLanding = state.stack.length > 0;
+    const blockWidth = state.dropBlockWidth || activeBlock.offsetWidth;
     const dynamicStackOverlap = Math.min(STACK_CONTACT_OVERLAP, Math.round(blockHeight * 0.14));
     const placedTop = topY - blockHeight + (isStackLanding ? dynamicStackOverlap : 0);
     let landingX = state.dropX;
 
-    if (!isStackLanding) {
-      const blockWidth = state.dropBlockWidth || activeBlock.offsetWidth;
+    if (isStackLanding) {
+      const topBlock = state.stack[state.stack.length - 1];
+      const halfSpan = (blockWidth + topBlock.width) / 2;
+      const overlapPx = halfSpan - Math.abs(state.dropX - topBlock.x);
+      const minOverlapPx = Math.max(10, Math.min(blockWidth, topBlock.width) * STACK_MIN_OVERLAP_RATIO);
+
+      // If horizontal overlap is too small, treat it as a miss.
+      if (overlapPx < minOverlapPx) {
+        resetGame();
+        return;
+      }
+    } else {
       const { min, max } = getFirstBlockXBounds(blockWidth);
+      // Miss on the first block should also restart the game.
+      if (state.dropX < min || state.dropX > max) {
+        resetGame();
+        return;
+      }
       landingX = Math.min(Math.max(state.dropX, min), max);
     }
 
-    placeCurrentBlock(placedTop, landingX);
+    placeCurrentBlock(placedTop, landingX, blockWidth);
+    updateCameraTarget();
     spawnNextBlock();
+    maybeTriggerWheel();
     return;
   }
 
   if (state.dropBlockEl) {
     state.dropBlockEl.style.top = `${state.dropY}px`;
   }
+}
+
+function handleWheelSpin() {
+  if (!state.wheelActive || state.isWheelSpinning) {
+    return;
+  }
+
+  state.isWheelSpinning = true;
+  wheelResult.textContent = "Крутится...";
+  wheelImage.classList.remove("spinning");
+  void wheelImage.offsetWidth;
+  wheelImage.classList.add("spinning");
+
+  setTimeout(() => {
+    wheelResult.textContent = "Выпало: x3";
+    setTimeout(() => {
+      hideWheel();
+    }, WHEEL_RESULT_DURATION_MS);
+  }, WHEEL_SPIN_DURATION_MS);
 }
 
 function loop(ts) {
@@ -264,12 +405,15 @@ function loop(ts) {
 
   updateSwing(dt);
   updateDrop(dt);
+  updateCamera(dt);
   requestAnimationFrame(loop);
 }
 
 goButton.addEventListener("click", handleDropClick);
+wheelButton.addEventListener("click", handleWheelSpin);
 window.addEventListener("resize", () => {
-  state.platformTopY = getPlatformTop();
+  measureBaseLayout();
+  updateCameraTarget();
   activeDrop.style.left = `${state.towerCenterX + state.swingX}px`;
 });
 
